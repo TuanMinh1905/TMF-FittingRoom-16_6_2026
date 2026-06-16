@@ -1,0 +1,45 @@
+# ══ Loại trừ data lớn khỏi Docker build context ══
+# Data sẽ được mount vào container lúc chạy (docker-compose volumes)
+# KHÔNG copy vào image để tránh image quá nặng
+
+# Toàn bộ data (SMPL models, dataset, weights)
+data/
+
+# Dataset download gốc (không cần trong container)
+dataset_dowload/
+
+# Project cũ không liên quan
+backend-smpl/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# Git
+.git/
+.gitignore
+
+# Output results (sẽ được mount)
+z_results/
+
+# Jupyter
+*.ipynb
+.ipynb_checkpoints/
+
+# Temporary files
+*.tmp
+*.log

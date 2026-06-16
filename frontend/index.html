@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TailorNet – Thử Áo Ảo 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #232636;
+      --border: #2e3150;
+      --accent: #6366f1;
+      --accent2: #818cf8;
+      --text: #e2e4f0;
+      --text-muted: #7c7fa8;
+      --success: #34d399;
+      --danger: #f87171;
+      --radius: 14px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #818cf8, #6366f1, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    header p {
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-size: 1rem;
+    }
+
+    /* ── Layout ── */
+    .container { max-width: 960px; margin: 0 auto; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent2);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    /* ── Form ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+    .form-group input,
+    .form-group select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color: var(--accent); }
+    .form-group select option { background: var(--surface2); }
+
+    /* ── Button ── */
+    .btn-submit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 24px;
+      padding: 14px;
+      background: linear-gradient(135deg, #6366f1, #818cf8);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-submit:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-extreme {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-extreme:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    .btn-extreme:disabled { opacity: 0.5; cursor: not-allowed; }
+    .extreme-note {
+      font-size: 0.75rem;
+      color: #f59e0b;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Result area ── */
+    #result { display: none; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 580px) { .result-grid { grid-template-columns: 1fr; } }
+
+    .result-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+    .result-card:hover { transform: translateY(-3px); }
+    .result-card-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .result-card-header.small { background: rgba(99,102,241,0.15); color: var(--accent2); }
+    .result-card-header.large { background: rgba(248,113,113,0.15); color: var(--danger); }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .badge-small { background: rgba(99,102,241,0.25); color: var(--accent2); }
+    .badge-large { background: rgba(248,113,113,0.25); color: var(--danger); }
+
+    .result-card img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      background: #0a0c14;
+    }
+    .result-card-footer {
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ── Error ── */
+    #error-box {
+      display: none;
+      background: rgba(248,113,113,0.1);
+      border: 1px solid rgba(248,113,113,0.3);
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: var(--danger);
+      font-size: 0.9rem;
+      margin-top: 16px;
+    }
+
+    /* ── Info strip ── */
+    .info-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .info-chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 4px 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .info-chip span { color: var(--text); font-weight: 500; }
+
+    /* ── API config ── */
+    .api-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+    .api-note code {
+      color: var(--accent2);
+      background: var(--surface2);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header>
+      <h1>✂️ TailorNet — Thử Áo Ảo 3D</h1>
+      <p>Nhập số đo cơ thể → xem áo size nhỏ và size lớn trên cùng một người</p>
+    </header>
+
+    <!-- Form nhập liệu -->
+    <div class="card">
+      <h2>📐 Thông Số Cơ Thể</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Chiều cao (cm)</label>
+          <input type="number" id="height" value="170" min="140" max="220" step="1" />
+        </div>
+        <div class="form-group">
+          <label>Cân nặng (kg)</label>
+          <input type="number" id="weight" value="60" min="30" max="200" step="1" />
+        </div>
+        <div class="form-group">
+          <label>Giới tính</label>
+          <select id="gender">
+            <option value="male">Nam</option>
+            <option value="female">Nữ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Loại áo</label>
+          <select id="garment">
+            <option value="t-shirt">T-Shirt</option>
+            <option value="shirt">Shirt (áo có cổ)</option>
+            <option value="pant">Pant (quần dài)</option>
+            <option value="short-pant">Short-Pant (quần đùi)</option>
+            <option value="skirt">Skirt (váy)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kích cỡ nhỏ</label>
+          <select id="size-small">
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M" selected>M</option>
+            <option value="L">L</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kích cỡ lớn</label>
+          <select id="size-large">
+            <option value="L">L</option>
+            <option value="XL" selected>XL</option>
+            <option value="XXL">XXL</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tư thế</label>
+          <select id="pose">
+            <option value="0">Đứng thẳng (A-pose)</option>
+            <option value="1">Tư thế 1</option>
+            <option value="2">Tư thế 2</option>
+            <option value="3">Tư thế 3</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-submit" id="btn-submit" onclick="runTryOn()">
+        <div class="spinner" id="spinner"></div>
+        <span id="btn-text">🎽 Thử Áo Ngay</span>
+      </button>
+      <button class="btn-extreme" id="btn-extreme" onclick="runExtreme()">
+        <div class="spinner" id="spinner-extreme"></div>
+        <span id="btn-extreme-text">⚡ Xem Cực Đại (Gầy Nhất ↔ Béo Nhất)</span>
+      </button>
+      <p class="extreme-note">⬆️ Trái: 155cm/40kg · Phải: 192cm/115kg — cùng 1 chiếc áo</p>
+      <div id="error-box"></div>
+      <p class="api-note">Backend API: <code id="api-url">http://localhost:8000</code></p>
+    </div>
+
+    <!-- Kết quả -->
+    <div id="result">
+      <div class="card">
+        <h2>🖼️ Kết Quả So Sánh</h2>
+        <div class="result-grid">
+          <!-- Áo nhỏ -->
+          <div class="result-card">
+            <div class="result-card-header small">
+              <span>Áo size <span id="label-small">M</span></span>
+              <span class="badge badge-small">ÔM SÁT</span>
+            </div>
+            <img id="img-small" src="" alt="Size nhỏ" />
+            <div class="result-card-footer">Áo nhỏ hơn cơ thể → chật, ôm người</div>
+          </div>
+          <!-- Áo lớn -->
+          <div class="result-card">
+            <div class="result-card-header large">
+              <span>Áo size <span id="label-large">XL</span></span>
+              <span class="badge badge-large">RỘNG RÃI</span>
+            </div>
+            <img id="img-large" src="" alt="Size lớn" />
+            <div class="result-card-footer">Áo lớn hơn cơ thể → rộng, rủ xuống</div>
+          </div>
+        </div>
+        <!-- Thông tin chi tiết -->
+        <div class="info-strip" id="info-strip"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ── Cấu hình API URL ──────────────────────────────────────────
+    // Đổi thành URL cloud khi deploy
+    const API_BASE = 'http://localhost:8000';
+    document.getElementById('api-url').textContent = API_BASE;
+
+    // ── Hàm gọi API ──────────────────────────────────────────────
+    async function runTryOn(extremeMode = false) {
+      const btn = extremeMode
+        ? document.getElementById('btn-extreme')
+        : document.getElementById('btn-submit');
+      const spinner = extremeMode
+        ? document.getElementById('spinner-extreme')
+        : document.getElementById('spinner');
+      const btnText = extremeMode
+        ? document.getElementById('btn-extreme-text')
+        : document.getElementById('btn-text');
+      const errorBox = document.getElementById('error-box');
+      const resultDiv = document.getElementById('result');
+
+      // Lấy giá trị từ form
+      const payload = {
+        height_cm: parseFloat(document.getElementById('height').value),
+        weight_kg: parseFloat(document.getElementById('weight').value),
+        gender: document.getElementById('gender').value,
+        garment_type: document.getElementById('garment').value,
+        size_small: document.getElementById('size-small').value,
+        size_large: document.getElementById('size-large').value,
+        pose_idx: parseInt(document.getElementById('pose').value),
+        extreme_demo: extremeMode,
+      };
+
+      // Validate
+      if (!extremeMode && payload.size_small === payload.size_large) {
+        showError('Vui lòng chọn 2 kích cỡ khác nhau!');
+        return;
+      }
+
+      // Loading state
+      btn.disabled = true;
+      spinner.style.display = 'block';
+      btnText.textContent = 'Đang xử lý...';
+      errorBox.style.display = 'none';
+      resultDiv.style.display = 'none';
+
+      try {
+        const resp = await fetch(`${API_BASE}/try-on`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.detail || `Lỗi server: ${resp.status}`);
+        }
+
+        const data = await resp.json();
+
+        // Hiển thị ảnh
+        document.getElementById('img-small').src = `data:image/png;base64,${data.image_small}`;
+        document.getElementById('img-large').src = `data:image/png;base64,${data.image_large}`;
+        document.getElementById('label-small').textContent = payload.size_small;
+        document.getElementById('label-large').textContent = payload.size_large;
+
+        // Hiển thị thông tin
+        const info = data.info;
+        const isExtreme = info.extreme_demo;
+        document.getElementById('info-strip').innerHTML = isExtreme
+          ? `
+            <div class="info-chip">Trái: <span>155cm / 40kg (Gầy nhất)</span></div>
+            <div class="info-chip">Phải: <span>192cm / 115kg (Béo nhất)</span></div>
+            <div class="info-chip">Áo: <span>${info.garment_type}</span></div>
+            <div class="info-chip">GPU: <span>${info.using_gpu ? '✓ Có' : '✗ CPU only'}</span></div>
+          `
+          : `
+            <div class="info-chip">Chiều cao: <span>${info.height_cm} cm</span></div>
+            <div class="info-chip">Cân nặng: <span>${info.weight_kg} kg</span></div>
+            <div class="info-chip">Giới tính: <span>${info.gender === 'male' ? 'Nam' : 'Nữ'}</span></div>
+            <div class="info-chip">Loại áo: <span>${info.garment_type}</span></div>
+            <div class="info-chip">GPU: <span>${info.using_gpu ? '✓ Có' : '✗ CPU only'}</span></div>
+          `;
+
+        resultDiv.style.display = 'block';
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = 'none';
+        btnText.textContent = '🎽 Thử Áo Ngay';
+      }
+    }
+
+    function runExtreme() { runTryOn(true); }
+
+    function showError(msg) {
+      const box = document.getElementById('error-box');
+      box.textContent = '⚠️ ' + msg;
+      box.style.display = 'block';
+    }
+
+    // Enter để submit
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') runTryOn();
+    });
+  </script>
+</body>
+</html>

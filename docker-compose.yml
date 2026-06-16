@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  tailornet-api:
+    build: .
+    container_name: tailornet-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount data từ máy host vào container (read-only)
+      # Data không nằm trong image, được mount lúc chạy
+      - ./data/smpl_models:/app/data/smpl_models:ro
+      - ./data/tailor_data:/app/data/tailor_data:ro
+      - ./data/model_weights:/app/data/model_weights:ro
+      # Mount output folder (read-write để lưu kết quả)
+      - ./z_results:/app/z_results:rw
+    environment:
+      - PYTHONPATH=/app
+      - PYOPENGL_PLATFORM=osmesa
+    restart: unless-stopped
+
+networks:
+  default:
+    name: tailornet-network

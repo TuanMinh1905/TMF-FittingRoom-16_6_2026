@@ -1,0 +1,113 @@
+# ═══════════════════════════════════════════════════════════════════
+#  .gitignore — TailorNet Virtual Try-On
+# ═══════════════════════════════════════════════════════════════════
+
+# ── Python ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.whl
+pip-log.txt
+
+# ── Virtual environments ─────────────────────────────────────────────
+venv/
+env/
+.venv/
+ENV/
+.conda/
+conda-meta/
+
+# ── Jupyter ──────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ─────────────────────────────────────────────────────────────────────
+#  MODEL WEIGHTS & BINARY DATA (quá lớn, cần download riêng)
+#  Xem DATA_DOWNLOAD_GUIDE.md để biết cách tải lại
+# ─────────────────────────────────────────────────────────────────────
+
+# SMPL body models (*.pkl từ trang chủ SMPL / MPI)
+data/smpl_models/
+backend-smpl/models/smpl_*
+smpl_lib/*.pkl
+*.pkl
+
+# TailorNet pretrained weights (*.pt, *.pth)
+data/model_weights/
+*.pt
+*.pth
+*.ckpt
+*.h5
+
+# Tailor training data (numpy arrays lớn)
+data/tailor_data/
+dataset_dowload/
+*.npy
+*.npz
+
+# ─────────────────────────────────────────────────────────────────────
+#  GENERATED OUTPUTS
+# ─────────────────────────────────────────────────────────────────────
+
+# Ảnh và GIF đã render (giữ lại z_results/*.png gốc của tác giả)
+*.obj
+output/
+outputs/
+renders/
+
+# ── Docker ───────────────────────────────────────────────────────────
+# (Docker volumes lưu bên ngoài repo — không cần commit)
+.docker/
+
+# ── IDE / Editor ──────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*.swo
+*~
+.project
+.classpath
+
+# ── OS files ──────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ── Environment / Secrets ─────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.secret
+secrets/
+
+# ── Logs ──────────────────────────────────────────────────────────────
+*.log
+logs/
+log/
+
+# ── Test / Coverage ───────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+trainer/test_trainer.py
+
+# ── Temporary files ───────────────────────────────────────────────────
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
