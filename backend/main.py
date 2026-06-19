@@ -93,10 +93,21 @@ def get_tailornet_runner(garment_class: str, gender: str):
 
 
 def get_smpl(gender: str):
-    """Cache và trả về SMPL4Garment instance."""
+    """Cache và trả về SMPL4Garment instance.
+    Nếu model female không tồn tại, tự động dùng neutral thay thế.
+    """
+    import os
+    from models.smpl4garment import SMPL4Garment
+
+    # Kiểm tra model file tồn tại không
+    model_path = f"/app/data/smpl_models/{gender}/model.pkl"
+    if not os.path.exists(model_path):
+        fallback = "neutral"
+        print(f"  ⚠️  SMPL model '{gender}' not found — falling back to '{fallback}'")
+        gender = fallback
+
     key = f"smpl_{gender}"
     if key not in _models:
-        from models.smpl4garment import SMPL4Garment
         _models[key] = SMPL4Garment(gender=gender)
         print(f"  ✓ Loaded SMPL: {gender}")
     return _models[key]
@@ -290,6 +301,11 @@ class GarmentItem(BaseModel):
     garment_type: str = Field(..., example="t-shirt", description="Loại trang phục")
     size_small: str = Field(default="M", description="Size nhỏ hơn")
     size_large: str = Field(default="XL", description="Size lớn hơn")
+    color_hex: Optional[str] = Field(
+        default=None,
+        example="#5B8FDE",
+        description="Mã màu hex của trang phục (từ database sản phẩm)"
+    )
 
 
 class OutfitRequest(BaseModel):
@@ -321,8 +337,10 @@ def try_on_outfit(req: OutfitRequest):
     try:
         # Body cho panel nhỏ (body thực) và panel lớn (body tham chiếu mảnh hơn)
         if req.extreme_demo:
-            h_s, w_s = 155.0, 40.0
-            h_l, w_l = 192.0, 115.0
+            # Trái = người TO NHẤT → outfit chật, ôm sát
+            # Phải = người NHỎ NHẤT → outfit rộng, rủ xuống
+            h_s, w_s = 192.0, 115.0
+            h_l, w_l = 155.0, 40.0
         else:
             h_s, w_s = req.height_cm, req.weight_kg
             h_l = req.height_cm
@@ -388,6 +406,22 @@ def try_on_outfit(req: OutfitRequest):
         body_verts_l = np.array(body_l.v)
         body_faces_l = np.array(body_l.f)
 
+        # Lấy màu per-garment từ color_hex
+        def garment_color_tuple(hex_str, lighten=False):
+            if hex_str:
+                rgba = hex_to_rgba(hex_str)
+                if lighten:
+                    r, g, b, a = rgba
+                    return (min(r+0.08,1.0), min(g+0.08,1.0), min(b+0.08,1.0), a)
+                return rgba
+            return None
+
+        colors_small = [garment_color_tuple(g.color_hex, lighten=True) for g in req.garments]
+        colors_large = [garment_color_tuple(g.color_hex, lighten=False) for g in req.garments]
+        # Loại bỏ None (garment không có hex → dùng fallback trong renderer)
+        colors_small = [c for c in colors_small if c]
+        colors_large = [c for c in colors_large if c]
+
         # Render: thêm tất cả garment mesh vào cùng scene
         img_s_b64, img_l_b64 = render_outfit_comparison(
             body_verts=body_verts_s,
@@ -396,6 +430,8 @@ def try_on_outfit(req: OutfitRequest):
             body_large_verts=body_verts_l,
             body_large_faces=body_faces_l,
             garment_meshes_large=garment_meshes_large,
+            garment_colors_small=colors_small if colors_small else None,
+            garment_colors_large=colors_large if colors_large else None,
         )
 
         return OutfitResponse(

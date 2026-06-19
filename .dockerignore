@@ -7,6 +7,7 @@ data/
 
 # Dataset download gốc (không cần trong container)
 dataset_dowload/
+dataset_weight/
 
 # Project cũ không liên quan
 backend-smpl/

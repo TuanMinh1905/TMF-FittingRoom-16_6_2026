@@ -236,18 +236,86 @@
     }
     .info-chip span { color: var(--text); font-weight: 500; }
 
-    /* ── API config ── */
-    .api-note {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 8px;
+    /* ── Outfit section ── */
+    .outfit-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
     }
-    .api-note code {
-      color: var(--accent2);
+    @media (max-width: 580px) { .outfit-row { grid-template-columns: 1fr; } }
+    .outfit-garment {
       background: var(--surface2);
-      padding: 1px 6px;
-      border-radius: 4px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
     }
+    .outfit-garment h3 {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent2);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .color-preview {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+    .btn-outfit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-outfit:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    .btn-outfit:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 24px;
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
   </style>
 </head>
 <body>
@@ -256,10 +324,17 @@
     <!-- Header -->
     <header>
       <h1>✂️ TailorNet — Thử Áo Ảo 3D</h1>
-      <p>Nhập số đo cơ thể → xem áo size nhỏ và size lớn trên cùng một người</p>
+      <p>Nhập số đo cơ thể → xem áo size nhỏ và size lớn — hoặc thử cả outfit áo + quần!</p>
     </header>
 
-    <!-- Form nhập liệu -->
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-single" onclick="switchTab('single')">👕 Thử 1 Trang Phục</button>
+      <button class="tab-btn" id="tab-outfit" onclick="switchTab('outfit')">👗 Thử Outfit (Áo + Quần)</button>
+    </div>
+
+    <!-- Panel: 1 trang phục -->
+    <div class="tab-panel active" id="panel-single">
     <div class="card">
       <h2>📐 Thông Số Cơ Thể</h2>
       <div class="form-grid">
@@ -357,6 +432,146 @@
         <div class="info-strip" id="info-strip"></div>
       </div>
     </div>
+    </div> <!-- /panel-single -->
+
+    <!-- Panel: Outfit (áo + quần) -->
+    <div class="tab-panel" id="panel-outfit">
+      <div class="card">
+        <h2>👗 Thử Outfit — Áo + Quần cùng một ảnh</h2>
+
+        <!-- Số đo -->
+        <div class="form-grid" style="margin-bottom:20px">
+          <div class="form-group">
+            <label>Chiều cao (cm)</label>
+            <input type="number" id="o-height" value="165" min="140" max="220" />
+          </div>
+          <div class="form-group">
+            <label>Cân nặng (kg)</label>
+            <input type="number" id="o-weight" value="55" min="30" max="200" />
+          </div>
+          <div class="form-group">
+            <label>Giới tính</label>
+            <select id="o-gender">
+              <option value="male">Nam (Male)</option>
+              <option value="female">Nữ (Female) — cần model nữ</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Chọn 2 garment -->
+        <div class="outfit-row">
+          <!-- Áo trên (Top) -->
+          <div class="outfit-garment">
+            <h3>👕 Áo trên (Top)</h3>
+            <div class="form-group" style="margin-bottom:10px">
+              <label>Loại áo</label>
+              <select id="o-top-type">
+                <option value="t-shirt">T-Shirt (áo thun)</option>
+                <option value="shirt">Shirt (áo sơ mi)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:10px">
+              <label>Size nhỏ</label>
+              <select id="o-top-small">
+                <option>XS</option><option>S</option>
+                <option selected>M</option><option>L</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:10px">
+              <label>Size lớn</label>
+              <select id="o-top-large">
+                <option>L</option>
+                <option selected>XL</option><option>XXL</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Màu (hex)</label>
+              <div class="color-row">
+                <div class="color-preview" id="top-color-preview" style="background:#5B8FDE"></div>
+                <input type="text" id="o-top-color" value="#5B8FDE" maxlength="7"
+                  oninput="document.getElementById('top-color-preview').style.background=this.value"
+                  style="flex:1" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Quần dưới (Bottom) -->
+          <div class="outfit-garment">
+            <h3>👖 Quần (Bottom)</h3>
+            <div class="form-group" style="margin-bottom:10px">
+              <label>Loại quần</label>
+              <select id="o-bot-type">
+                <option value="pant">Pant (quần dài) ✅</option>
+                <option value="short-pant">Short-Pant (quần ngắn)</option>
+                <option value="skirt">Skirt (váy)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:10px">
+              <label>Size nhỏ</label>
+              <select id="o-bot-small">
+                <option>XS</option>
+                <option selected>S</option>
+                <option>M</option><option>L</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:10px">
+              <label>Size lớn</label>
+              <select id="o-bot-large">
+                <option>M</option>
+                <option selected>L</option><option>XL</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Màu quần (hex)</label>
+              <div class="color-row">
+                <div class="color-preview" id="bot-color-preview" style="background:#1A1A2E"></div>
+                <input type="text" id="o-bot-color" value="#1A1A2E" maxlength="7"
+                  oninput="document.getElementById('bot-color-preview').style.background=this.value"
+                  style="flex:1" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <button class="btn-outfit" id="btn-outfit" onclick="runOutfit()">
+          <div class="spinner" id="spinner-outfit"></div>
+          <span id="btn-outfit-text">👗 Thử Outfit Ngay</span>
+        </button>
+        <button class="btn-extreme" id="btn-outfit-extreme" onclick="runOutfit(true)">
+          <div class="spinner" id="spinner-outfit-extreme"></div>
+          <span id="btn-outfit-extreme-text">⚡ Xem Cực Đại (To Nhất ↔ Nhỏ Nhất)</span>
+        </button>
+        <p class="extreme-note">⬆️ Trái: 192cm/115kg (To nhất) · Phải: 155cm/40kg (Nhỏ nhất) — cùng 1 bộ outfit</p>
+        <div id="error-box-outfit" style="display:none;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);border-radius:10px;padding:14px;color:#f87171;font-size:0.9rem;margin-top:16px;"></div>
+      </div>
+
+      <!-- Kết quả outfit -->
+      <div id="result-outfit" style="display:none">
+        <div class="card">
+          <h2>🖼️ Kết Quả Outfit</h2>
+          <div class="result-grid">
+            <div class="result-card">
+              <div class="result-card-header small">
+                <span>Outfit size <span id="outfit-label-small">nhỏ</span></span>
+                <span class="badge badge-small">ÔM SÁT</span>
+              </div>
+              <img id="outfit-img-small" src="" alt="Outfit size nhỏ" />
+              <div class="result-card-footer">Áo nhỏ + quần nhỏ → vừa khít, ôm người</div>
+            </div>
+            <div class="result-card">
+              <div class="result-card-header large">
+                <span>Outfit size <span id="outfit-label-large">lớn</span></span>
+                <span class="badge badge-large">RỘNG RÃI</span>
+              </div>
+              <img id="outfit-img-large" src="" alt="Outfit size lớn" />
+              <div class="result-card-footer">Áo lớn + quần lớn → rộng, thoải mái</div>
+            </div>
+          </div>
+          <div class="info-strip" id="outfit-info-strip"></div>
+        </div>
+      </div>
+    </div> <!-- /panel-outfit -->
 
   </div>
 
@@ -461,6 +676,107 @@
       const box = document.getElementById('error-box');
       box.textContent = '⚠️ ' + msg;
       box.style.display = 'block';
+    }
+
+    // ── Tab switching ─────────────────────────────────────────────
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      document.getElementById('tab-' + name).classList.add('active');
+    }
+
+    // ── Outfit API call ───────────────────────────────────────────
+    async function runOutfit(extremeMode = false) {
+      const btn = extremeMode
+        ? document.getElementById('btn-outfit-extreme')
+        : document.getElementById('btn-outfit');
+      const spinner = extremeMode
+        ? document.getElementById('spinner-outfit-extreme')
+        : document.getElementById('spinner-outfit');
+      const btnText = extremeMode
+        ? document.getElementById('btn-outfit-extreme-text')
+        : document.getElementById('btn-outfit-text');
+      const errorBox = document.getElementById('error-box-outfit');
+      const resultDiv = document.getElementById('result-outfit');
+
+      const payload = {
+        height_cm: parseFloat(document.getElementById('o-height').value),
+        weight_kg: parseFloat(document.getElementById('o-weight').value),
+        gender: document.getElementById('o-gender').value,
+        pose_idx: 0,
+        extreme_demo: extremeMode,
+        garments: [
+          {
+            garment_type: document.getElementById('o-top-type').value,
+            size_small: document.getElementById('o-top-small').value,
+            size_large: document.getElementById('o-top-large').value,
+            color_hex: document.getElementById('o-top-color').value || null,
+          },
+          {
+            garment_type: document.getElementById('o-bot-type').value,
+            size_small: document.getElementById('o-bot-small').value,
+            size_large: document.getElementById('o-bot-large').value,
+            color_hex: document.getElementById('o-bot-color').value || null,
+          },
+        ],
+      };
+
+      btn.disabled = true;
+      spinner.style.display = 'block';
+      btnText.textContent = 'Đang xử lý... (có thể mất 10-15 phút)';
+      errorBox.style.display = 'none';
+      resultDiv.style.display = 'none';
+
+      try {
+        const resp = await fetch(`${API_BASE}/try-on-outfit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.detail || `Lỗi server: ${resp.status}`);
+        }
+        const data = await resp.json();
+
+        document.getElementById('outfit-img-small').src = `data:image/png;base64,${data.image_small}`;
+        document.getElementById('outfit-img-large').src = `data:image/png;base64,${data.image_large}`;
+
+        if (extremeMode) {
+          document.getElementById('outfit-label-small').textContent = 'TO NHẤT';
+          document.getElementById('outfit-label-large').textContent = 'NHỎ NHẤT';
+          document.getElementById('outfit-info-strip').innerHTML = `
+            <div class="info-chip">Trái: <span>192cm / 115kg (To nhất)</span></div>
+            <div class="info-chip">Phải: <span>155cm / 40kg (Nhỏ nhất)</span></div>
+            <div class="info-chip">Outfit: <span>${data.info.garments.map(g=>g.garment_type).join(' + ')}</span></div>
+            <div class="info-chip">GPU: <span>${data.info.using_gpu ? '✓ Có' : '✗ CPU only'}</span></div>
+          `;
+        } else {
+          document.getElementById('outfit-label-small').textContent =
+            payload.garments.map(g => g.size_small).join('+');
+          document.getElementById('outfit-label-large').textContent =
+            payload.garments.map(g => g.size_large).join('+');
+          document.getElementById('outfit-info-strip').innerHTML = `
+            <div class="info-chip">Chiều cao: <span>${data.info.height_cm} cm</span></div>
+            <div class="info-chip">Cân nặng: <span>${data.info.weight_kg} kg</span></div>
+            <div class="info-chip">Giới tính: <span>${data.info.gender === 'male' ? 'Nam' : 'Nữ'}</span></div>
+            <div class="info-chip">Garments: <span>${data.info.garments.map(g=>g.garment_type).join(' + ')}</span></div>
+            <div class="info-chip">GPU: <span>${data.info.using_gpu ? '✓ Có' : '✗ CPU only'}</span></div>
+          `;
+        }
+        resultDiv.style.display = 'block';
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        errorBox.textContent = '⚠️ ' + err.message;
+        errorBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = 'none';
+        btnText.textContent = extremeMode
+          ? '⚡ Xem Cực Đại (To Nhất ↔ Nhỏ Nhất)'
+          : '👗 Thử Outfit Ngay';
+      }
     }
 
     // Enter để submit

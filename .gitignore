@@ -50,6 +50,7 @@ data/model_weights/
 # Tailor training data (numpy arrays lớn)
 data/tailor_data/
 dataset_dowload/
+dataset_weight/
 *.npy
 *.npz
 
