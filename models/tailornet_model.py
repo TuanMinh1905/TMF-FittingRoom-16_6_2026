@@ -103,18 +103,62 @@ class TailorNetModel(object):
         return pred_disp
 
 
+def _resolve_weights_dir(garment_class: str, gender: str, stage: str) -> str:
+    """
+    Resolve the weights directory for a given garment/gender/stage combination.
+
+    Supports three layouts:
+      Standard  : <weights_root>/<g_class>_<gender>_weights/tn_orig_<stage>/<g_class>_<gender>/
+      Nested    : <weights_root>/<g_class>_<gender>_weights/<g_class>_<gender>_weights/tn_orig_<stage>/<g_class>_<gender>/
+      Training  : <weights_root>/<g_class>_<gender>_weights/model_weights/tn_orig_<stage>/<g_class>_<gender>/
+
+    The nested layout occurs when the zip archive extracted a redundant top-level
+    folder (e.g. shirt_male_weights.zip → shirt_male_weights/shirt_male_weights/…).
+    The training layout occurs when weights were copied directly from a training
+    output directory (e.g. pant_female training → model_weights/tn_orig_lf/…).
+    We detect this automatically by checking which path actually exists on disk.
+    """
+    key = "{}_{}" .format(garment_class, gender)
+    outer = os.path.join(global_var.MODEL_WEIGHTS_PATH, "{}_weights".format(key))
+
+    # Standard layout
+    standard = os.path.join(outer, "tn_orig_{}".format(stage), key)
+    if os.path.isdir(standard):
+        return standard
+
+    # Double-nested layout (zip extracted with redundant wrapper folder)
+    nested = os.path.join(outer, "{}_weights".format(key), "tn_orig_{}".format(stage), key)
+    if os.path.isdir(nested):
+        print("  ⚠️  Detected double-nested weights for '{}': using nested path".format(key))
+        return nested
+
+    # Training output layout (model_weights/tn_orig_*/key/)
+    training = os.path.join(outer, "model_weights", "tn_orig_{}".format(stage), key)
+    if os.path.isdir(training):
+        print("  ⚠️  Detected training-output weights for '{}': using model_weights path".format(key))
+        return training
+
+    # Fall back to standard (will raise a clear error later)
+    return standard
+
+
 def get_best_runner(garment_class='t-shirt', gender='female', lf_logdir=None, hf_logdir=None, ss2g_logdir=None):
     """Helper function to get TailorNet runner."""
     if lf_logdir is None:
-        lf_logdir = os.path.join(global_var.MODEL_WEIGHTS_PATH, "{}_{}_weights/tn_orig_lf".format(garment_class, gender))
-    if hf_logdir is None:
-        hf_logdir = os.path.join(global_var.MODEL_WEIGHTS_PATH, "{}_{}_weights/tn_orig_hf".format(garment_class, gender))
-    if ss2g_logdir is None:
-        ss2g_logdir = os.path.join(global_var.MODEL_WEIGHTS_PATH, "{}_{}_weights/tn_orig_ss2g".format(garment_class, gender))
+        lf_logdir = _resolve_weights_dir(garment_class, gender, 'lf')
+    else:
+        lf_logdir = os.path.join(lf_logdir, "{}_{}".format(garment_class, gender))
 
-    lf_logdir = os.path.join(lf_logdir, "{}_{}".format(garment_class, gender))
-    hf_logdir = os.path.join(hf_logdir, "{}_{}".format(garment_class, gender))
-    ss2g_logdir = os.path.join(ss2g_logdir, "{}_{}".format(garment_class, gender))
+    if hf_logdir is None:
+        hf_logdir = _resolve_weights_dir(garment_class, gender, 'hf')
+    else:
+        hf_logdir = os.path.join(hf_logdir, "{}_{}".format(garment_class, gender))
+
+    if ss2g_logdir is None:
+        ss2g_logdir = _resolve_weights_dir(garment_class, gender, 'ss2g')
+    else:
+        ss2g_logdir = os.path.join(ss2g_logdir, "{}_{}".format(garment_class, gender))
+
     runner = TailorNetModel(lf_logdir, hf_logdir, ss2g_logdir, garment_class, gender)
     return runner
 

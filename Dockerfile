@@ -27,7 +27,8 @@ RUN pip install \
     "numpy==1.21.6" \
     "scipy==1.7.3" \
     "opencv-python-headless==4.5.5.62" \
-    "Pillow==9.5.0"
+    "Pillow==9.5.0" \
+    "scikit-learn==1.0.2"
 
 # Cài chumpy và patch numpy compatibility
 RUN pip install "chumpy==0.70" && \

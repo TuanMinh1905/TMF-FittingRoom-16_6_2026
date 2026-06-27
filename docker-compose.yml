@@ -17,6 +17,9 @@ services:
     environment:
       - PYTHONPATH=/app
       - PYOPENGL_PLATFORM=osmesa
+    shm_size: '512m'
+    mem_limit: 6g
+    memswap_limit: 8g
     restart: unless-stopped
 
 networks:
